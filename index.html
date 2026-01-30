@@ -19,6 +19,72 @@
             display: flex;
             justify-content: center;
             align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* เอฟเฟกต์หัวใจลอย */
+        .heart {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background: red;
+            transform: rotate(-45deg);
+            animation: float 4s ease-in infinite;
+            opacity: 0;
+            z-index: 1;
+        }
+
+        .heart::before,
+        .heart::after {
+            content: "";
+            width: 20px;
+            height: 20px;
+            background: red;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .heart::before {
+            top: -10px;
+            left: 0;
+        }
+
+        .heart::after {
+            left: 10px;
+            top: 0;
+        }
+
+        @keyframes float {
+            0% {
+                bottom: -50px;
+                opacity: 1;
+            }
+            100% {
+                bottom: 100%;
+                opacity: 0;
+            }
+        }
+
+        /* เอฟเฟกต์ดาวตก */
+        .star {
+            position: fixed;
+            width: 2px;
+            height: 2px;
+            background: white;
+            box-shadow: 0 0 10px white;
+            animation: shooting 2s ease-out infinite;
+            z-index: 1;
+        }
+
+        @keyframes shooting {
+            0% {
+                transform: translateX(0) translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(-200px) translateY(200px);
+                opacity: 0;
+            }
         }
 
         .container {
@@ -28,6 +94,8 @@
             max-width: 600px;
             width: 100%;
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 10;
         }
 
         h1 {
@@ -74,6 +142,7 @@
             font-weight: bold;
             cursor: pointer;
             transition: transform 0.2s;
+            margin-top: 10px;
         }
 
         button:hover {
@@ -84,6 +153,16 @@
             background: #ccc;
             cursor: not-allowed;
             transform: scale(1);
+        }
+
+        .quiz-button {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .music-control {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 10px;
+            font-size: 1em;
         }
 
         #messageBox {
@@ -190,11 +269,76 @@
             background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
             margin-top: 10px;
         }
+
+        .refresh-button {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            margin-top: 10px;
+        }
+
+        /* Quiz Styles */
+        .quiz-container {
+            display: none;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .quiz-question {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .quiz-option {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .quiz-option:hover {
+            background: #fff3e0;
+            transform: translateX(10px);
+            border-color: #ff6b6b;
+        }
+
+        .quiz-result {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #e91e63;
+        }
+
+        .music-info {
+            text-align: center;
+            margin: 10px 0;
+            font-size: 0.9em;
+            color: #666;
+        }
     </style>
 </head>
 <body>
+    <!-- เอฟเฟกต์พื้นหลัง -->
+    <div id="heartsContainer"></div>
+    <div id="starsContainer"></div>
+
     <div class="container">
         <h1>💌 โปรแกรมบอกรักอัตโนมัติ 💌</h1>
+        
+        <!-- ควบคุมเพลง -->
+        <button class="music-control" onclick="window.toggleMusicNow()">
+            🎵 <span id="musicStatus">เปิดเพลง</span>
+        </button>
+        <div class="music-info">คลิกปุ่มด้านบนเพื่อเปิด/ปิดเพลง 🎶</div>
         
         <div class="input-group">
             <label>💝 ชื่อแฟน:</label>
@@ -218,9 +362,21 @@
 
         <button id="startButton" onclick="startLove()">💖 เริ่มบอกรัก 💖</button>
         <button id="stopButton" class="stop-button" onclick="stopLove()" style="display:none;">⏹️ หยุด</button>
+        <button id="refreshButton" class="refresh-button" onclick="refreshPage()" style="display:none;">🔄 เริ่มใหม่</button>
+        <button class="quiz-button" onclick="startQuiz()">💕 ทำแบบทดสอบความรัก 💕</button>
+
+        <!-- Quiz Container -->
+        <div id="quizContainer" class="quiz-container"></div>
 
         <div id="messageBox"></div>
     </div>
+
+    <!-- Audio Element -->
+    <audio id="bgMusic" loop preload="auto">
+        <!-- เพลงสำรอง หลายแหล่ง -->
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+        <source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg">
+    </audio>
 
     <script>
         let loveLevel = 0;
@@ -229,6 +385,8 @@
         let isRunning = false;
         let intervalId = null;
         let partnerName = "";
+        let musicPlaying = false;
+        const bgMusic = document.getElementById('bgMusic');
 
         const messages = [
             "รักมากๆ ❤️",
@@ -248,28 +406,133 @@
             "🌹 คือดอกไม้ที่สวยที่สุด 🌹"
         ];
 
+        // Quiz Questions
+        const quizQuestions = [
+            {
+                question: "💘 เมื่อคิดถึงแฟน คุณรู้สึกอย่างไร?",
+                options: [
+                    { text: "ยิ้มเลย! อบอุ่นมาก 😊", score: 10 },
+                    { text: "มีความสุขเหมือนได้กินขนม 🍰", score: 8 },
+                    { text: "รู้สึกปกติ ไม่มีอะไร 😐", score: 3 },
+                    { text: "ไม่ค่อยคิดถึง 😶", score: 1 }
+                ]
+            },
+            {
+                question: "💝 ถ้าแฟนเศร้า คุณจะทำอย่างไร?",
+                options: [
+                    { text: "ปลอบทันที ไม่ว่าจะยุ่งแค่ไหน 🤗", score: 10 },
+                    { text: "ถามว่าเป็นอะไร พร้อมช่วย 💪", score: 8 },
+                    { text: "ให้เวลาคนเดียวก่อน 🤔", score: 5 },
+                    { text: "ไม่รู้จะทำยังไง 😅", score: 2 }
+                ]
+            },
+            {
+                question: "🌟 คุณคิดถึงแฟนบ่อยแค่ไหน?",
+                options: [
+                    { text: "ทุกวินาที! ไม่เคยหายไปจากใจ 💭", score: 10 },
+                    { text: "วันละหลายครั้ง 😊", score: 7 },
+                    { text: "บางครั้ง ตอนมีเวลาว่าง 🙂", score: 4 },
+                    { text: "นานๆ ทีค่อยนึกถึง 😬", score: 1 }
+                ]
+            },
+            {
+                question: "🎁 ถ้าจะให้ของขวัญแฟน คุณจะเลือก?",
+                options: [
+                    { text: "ของที่แฟนอยากได้มานาน แม้แพง 💝", score: 10 },
+                    { text: "ของที่ทำเองด้วยใจ ❤️", score: 9 },
+                    { text: "ซื้อของทั่วไป ราคาไม่แพง 🎀", score: 5 },
+                    { text: "ยังไม่ได้คิด 🤷", score: 2 }
+                ]
+            },
+            {
+                question: "💬 คุณชอบบอกรักแฟนไหม?",
+                options: [
+                    { text: "บอกทุกวัน! ไม่เบื่อเลย 💕", score: 10 },
+                    { text: "บอกบ่อยๆ เมื่อมีโอกาส 😍", score: 7 },
+                    { text: "นานๆ ที บอกผ่านการกระทำ 😊", score: 4 },
+                    { text: "ไม่ค่อยบอก อายๆ 😳", score: 2 }
+                ]
+            }
+        ];
+
+        let currentQuiz = 0;
+        let quizScore = 0;
+
+        // สร้างหัวใจลอย
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            heart.style.animationDelay = Math.random() * 2 + 's';
+            document.getElementById('heartsContainer').appendChild(heart);
+            
+            setTimeout(() => heart.remove(), 5000);
+        }
+
+        // สร้างดาวตก
+        function createStar() {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 50 + '%';
+            star.style.animationDuration = (Math.random() * 1 + 1.5) + 's';
+            document.getElementById('starsContainer').appendChild(star);
+            
+            setTimeout(() => star.remove(), 3000);
+        }
+
+        // สร้างเอฟเฟกต์ต่อเนื่อง
+        setInterval(createHeart, 800);
+        setInterval(createStar, 1500);
+
+        // ควบคุมเพลง - เวอร์ชันง่ายที่สุด
+        window.toggleMusicNow = function() {
+            const audio = document.getElementById('bgMusic');
+            const status = document.getElementById('musicStatus');
+            
+            if (musicPlaying) {
+                audio.pause();
+                status.textContent = 'เปิดเพลง';
+                musicPlaying = false;
+            } else {
+                audio.volume = 0.5;
+                audio.play();
+                status.textContent = 'ปิดเพลง';
+                musicPlaying = true;
+            }
+        };
+
         function startLove() {
             partnerName = document.getElementById('partnerName').value.trim();
             totalMessages = parseInt(document.getElementById('messageCount').value);
             const speed = parseInt(document.getElementById('speed').value);
 
             if (!partnerName) {
-                alert('❌ ต้องใส่ชื่อแฟนสิ!');
+                document.getElementById('partnerName').style.borderColor = 'red';
                 return;
             }
 
             if (!totalMessages || totalMessages < 1) {
-                alert('❌ ต้องบอกรักอย่างน้อย 1 ครั้งสิ!');
+                document.getElementById('messageCount').style.borderColor = 'red';
                 return;
             }
+            
+            // รีเซ็ตสีขอบ
+            document.getElementById('partnerName').style.borderColor = '#ddd';
+            document.getElementById('messageCount').style.borderColor = '#ddd';
 
             if (totalMessages > 100) {
-                const warning = `⚠️ คุณกำลังจะบอกรัก ${totalMessages} ครั้ง!\n`;
-                if (totalMessages > 500) {
-                    if (!confirm(warning + '🍭 มดจะขึ้นจอหมดเลยนะ! แน่ใจนะ?')) return;
-                } else if (totalMessages > 100) {
-                    if (!confirm(warning + '💘 คลั่งรักเกินไปแล้ว! ต้องการจริงๆ?')) return;
-                }
+                // แค่แสดงคำเตือน ไม่ต้องถามยืนยัน
+                showWarning(totalMessages);
+            }
+
+            // ลองเปิดเพลงอัตโนมัติ
+            if (!musicPlaying) {
+                bgMusic.volume = 0.5;
+                bgMusic.play();
+                musicPlaying = true;
+                document.getElementById('musicStatus').textContent = 'ปิดเพลง';
             }
 
             showWarning(totalMessages);
@@ -372,6 +635,7 @@
             isRunning = false;
             document.getElementById('startButton').disabled = false;
             document.getElementById('stopButton').style.display = 'none';
+            document.getElementById('refreshButton').style.display = 'block';
             
             const messageBox = document.getElementById('messageBox');
             const summaryDiv = document.createElement('div');
@@ -384,6 +648,101 @@
             `;
             messageBox.appendChild(summaryDiv);
             messageBox.scrollTop = messageBox.scrollHeight;
+        }
+
+        // Refresh/Reset Function
+        function refreshPage() {
+            // ล้างข้อความทั้งหมด
+            const messageBox = document.getElementById('messageBox');
+            messageBox.style.display = 'none';
+            messageBox.innerHTML = '';
+            
+            // รีเซ็ตค่าต่างๆ
+            currentMessage = 0;
+            loveLevel = 0;
+            totalMessages = 0;
+            isRunning = false;
+            
+            // ซ่อนปุ่ม refresh
+            document.getElementById('refreshButton').style.display = 'none';
+            document.getElementById('stopButton').style.display = 'none';
+            document.getElementById('startButton').disabled = false;
+            
+            // ล้างค่าในฟอร์ม (ถ้าต้องการ)
+            // document.getElementById('partnerName').value = '';
+            document.getElementById('messageCount').value = '10';
+            document.getElementById('speed').value = '2000';
+            
+            // ซ่อน quiz ถ้าเปิดอยู่
+            document.getElementById('quizContainer').style.display = 'none';
+        }
+
+        // Quiz Functions
+        function startQuiz() {
+            currentQuiz = 0;
+            quizScore = 0;
+            const quizContainer = document.getElementById('quizContainer');
+            quizContainer.style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const quizContainer = document.getElementById('quizContainer');
+            
+            if (currentQuiz >= quizQuestions.length) {
+                showQuizResult();
+                return;
+            }
+
+            const question = quizQuestions[currentQuiz];
+            let html = `<div class="quiz-question">${question.question}</div>`;
+            
+            question.options.forEach((option, index) => {
+                html += `<div class="quiz-option" onclick="selectAnswer(${option.score})">${option.text}</div>`;
+            });
+
+            quizContainer.innerHTML = html;
+        }
+
+        function selectAnswer(score) {
+            quizScore += score;
+            currentQuiz++;
+            showQuestion();
+        }
+
+        function showQuizResult() {
+            const quizContainer = document.getElementById('quizContainer');
+            const maxScore = 50;
+            const percentage = (quizScore / maxScore) * 100;
+            
+            let result = '';
+            let emoji = '';
+            
+            if (percentage >= 90) {
+                result = 'รักแท้ 100%! ความรักของคุณสมบูรณ์แบบมากๆ! 💕💕💕';
+                emoji = '🌟🌟🌟🌟🌟';
+            } else if (percentage >= 75) {
+                result = 'รักมาก! ความรักของคุณแน่นแฟ้นมาก! ❤️❤️❤️';
+                emoji = '🌟🌟🌟🌟';
+            } else if (percentage >= 60) {
+                result = 'รักดี! ความรักของคุณน่ารักมาก! 💗💗';
+                emoji = '🌟🌟🌟';
+            } else if (percentage >= 40) {
+                result = 'รักปานกลาง อาจต้องเพิ่มความหวานหน่อยนะ! 💝';
+                emoji = '🌟🌟';
+            } else {
+                result = 'ควรใส่ใจแฟนมากกว่านี้นะ! สู้ๆ! 💪';
+                emoji = '🌟';
+            }
+
+            quizContainer.innerHTML = `
+                <div class="quiz-result">
+                    <div style="font-size: 3em; margin: 20px 0;">${emoji}</div>
+                    <div>คะแนนของคุณ: ${quizScore}/${maxScore}</div>
+                    <div style="margin: 20px 0;">${result}</div>
+                    <button onclick="startQuiz()" style="margin-top: 20px;">ทำใหม่อีกรอบ 🔄</button>
+                </div>
+            `;
         }
     </script>
 </body>
