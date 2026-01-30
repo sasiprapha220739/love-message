@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💌 โปรแกรมบอกรักอัตโนมัติ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #e91e63;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #e91e63;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #e91e63 0%, #f06292 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: scale(1);
+        }
+
+        #messageBox {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .message {
+            padding: 10px;
+            margin: 8px 0;
+            background: white;
+            border-left: 4px solid #e91e63;
+            border-radius: 5px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .special-message {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            border-left: 4px solid #f39c12;
+            font-weight: bold;
+        }
+
+        .love-meter {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .love-bar {
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .love-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e91e63 0%, #f06292 100%);
+            transition: width 0.5s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .summary {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .summary h3 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+        }
+
+        .stat {
+            display: inline-block;
+            margin: 10px 20px;
+            font-size: 1.1em;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .hearts {
+            text-align: center;
+            font-size: 2em;
+            margin: 20px 0;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            color: #856404;
+        }
+
+        .stop-button {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💌 โปรแกรมบอกรักอัตโนมัติ 💌</h1>
+        
+        <div class="input-group">
+            <label>💝 ชื่อแฟน:</label>
+            <input type="text" id="partnerName" placeholder="ใส่ชื่อแฟนที่นี่...">
+        </div>
+
+        <div class="input-group">
+            <label>🔢 บอกรักกี่ครั้ง:</label>
+            <input type="number" id="messageCount" min="1" max="1000" value="10" placeholder="ใส่จำนวนครั้ง...">
+        </div>
+
+        <div class="input-group">
+            <label>⚡ ความเร็ว:</label>
+            <select id="speed">
+                <option value="3000">🐌 ช้า (3 วินาที)</option>
+                <option value="2000" selected>🚶 ปกติ (2 วินาที)</option>
+                <option value="1000">🏃 เร็ว (1 วินาที)</option>
+                <option value="500">⚡ แรง (0.5 วินาที)</option>
+            </select>
+        </div>
+
+        <button id="startButton" onclick="startLove()">💖 เริ่มบอกรัก 💖</button>
+        <button id="stopButton" class="stop-button" onclick="stopLove()" style="display:none;">⏹️ หยุด</button>
+
+        <div id="messageBox"></div>
+    </div>
+
+    <script>
+        let loveLevel = 0;
+        let currentMessage = 0;
+        let totalMessages = 0;
+        let isRunning = false;
+        let intervalId = null;
+        let partnerName = "";
+
+        const messages = [
+            "รักมากๆ ❤️",
+            "คือกำลังใจของเค้านะ 💪",
+            "วันนี้เหนื่อยไหมคับ 🥺",
+            "ดีใจที่มีอยู่ในชีวิตนะ 🌟",
+            "อยู่กับพี่ไปนานๆนะ 💑",
+            "คิดถึงทุกวินาที ⏰",
+            "สวยที่สุดในโลก 😍",
+            "ขอบคุณที่เป็นของเค้านะ 🙏"
+        ];
+
+        const specialMessages = [
+            "✨ พิเศษ! คือทุกอย่างของเรา ✨",
+            "🎉 ครบรอบความรัก! รักตลอดไป 🎉",
+            "💎 มีค่ามากกว่าเพชรทุกเม็ด 💎",
+            "🌹 คือดอกไม้ที่สวยที่สุด 🌹"
+        ];
+
+        function startLove() {
+            partnerName = document.getElementById('partnerName').value.trim();
+            totalMessages = parseInt(document.getElementById('messageCount').value);
+            const speed = parseInt(document.getElementById('speed').value);
+
+            if (!partnerName) {
+                alert('❌ ต้องใส่ชื่อแฟนสิ!');
+                return;
+            }
+
+            if (!totalMessages || totalMessages < 1) {
+                alert('❌ ต้องบอกรักอย่างน้อย 1 ครั้งสิ!');
+                return;
+            }
+
+            if (totalMessages > 100) {
+                const warning = `⚠️ คุณกำลังจะบอกรัก ${totalMessages} ครั้ง!\n`;
+                if (totalMessages > 500) {
+                    if (!confirm(warning + '🍭 มดจะขึ้นจอหมดเลยนะ! แน่ใจนะ?')) return;
+                } else if (totalMessages > 100) {
+                    if (!confirm(warning + '💘 คลั่งรักเกินไปแล้ว! ต้องการจริงๆ?')) return;
+                }
+            }
+
+            showWarning(totalMessages);
+            
+            const messageBox = document.getElementById('messageBox');
+            messageBox.style.display = 'block';
+            messageBox.innerHTML = `<div class="hearts">💕 เริ่มบอกรัก${partnerName} 💕</div>`;
+            
+            document.getElementById('startButton').disabled = true;
+            document.getElementById('stopButton').style.display = 'block';
+            
+            currentMessage = 0;
+            isRunning = true;
+            
+            sendMessage(speed);
+        }
+
+        function sendMessage(speed) {
+            if (!isRunning || currentMessage >= totalMessages) {
+                finishLove();
+                return;
+            }
+
+            currentMessage++;
+            loveLevel++;
+            
+            const messageBox = document.getElementById('messageBox');
+            const isSpecial = currentMessage % 10 === 0;
+            
+            let msg;
+            if (isSpecial) {
+                msg = specialMessages[Math.floor(Math.random() * specialMessages.length)];
+            } else {
+                msg = messages[Math.floor(Math.random() * messages.length)];
+            }
+            
+            const msgDiv = document.createElement('div');
+            msgDiv.className = isSpecial ? 'message special-message' : 'message';
+            msgDiv.innerHTML = `<strong>[${currentMessage}/${totalMessages}]</strong> ${partnerName}${msg}`;
+            
+            messageBox.appendChild(msgDiv);
+            messageBox.scrollTop = messageBox.scrollHeight;
+            
+            updateLoveMeter();
+            
+            setTimeout(() => sendMessage(speed), speed);
+        }
+
+        function updateLoveMeter() {
+            const existing = document.getElementById('loveMeter');
+            if (existing) existing.remove();
+            
+            const percentage = (currentMessage / totalMessages) * 100;
+            const meterDiv = document.createElement('div');
+            meterDiv.id = 'loveMeter';
+            meterDiv.className = 'love-meter';
+            meterDiv.innerHTML = `
+                <div>💕 ความคืบหน้าความรัก</div>
+                <div class="love-bar">
+                    <div class="love-fill" style="width: ${percentage}%">
+                        ${Math.round(percentage)}%
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('messageBox').insertBefore(
+                meterDiv, 
+                document.getElementById('messageBox').firstChild.nextSibling
+            );
+        }
+
+        function showWarning(count) {
+            const existing = document.getElementById('warning');
+            if (existing) existing.remove();
+            
+            let warningText = '';
+            if (count > 500) {
+                warningText = '🐜 ระวังมดจะขึ้น CPU นะครับ 55555';
+            } else if (count > 100) {
+                warningText = '💘 คลั่งรักเกินนนนนน';
+            } else if (count >= 50) {
+                warningText = '💗 โรแมนติกมากเลยนะ!';
+            }
+            
+            if (warningText) {
+                const warningDiv = document.createElement('div');
+                warningDiv.id = 'warning';
+                warningDiv.className = 'warning';
+                warningDiv.textContent = warningText;
+                document.getElementById('messageBox').appendChild(warningDiv);
+            }
+        }
+
+        function stopLove() {
+            isRunning = false;
+            finishLove();
+        }
+
+        function finishLove() {
+            isRunning = false;
+            document.getElementById('startButton').disabled = false;
+            document.getElementById('stopButton').style.display = 'none';
+            
+            const messageBox = document.getElementById('messageBox');
+            const summaryDiv = document.createElement('div');
+            summaryDiv.className = 'summary';
+            summaryDiv.innerHTML = `
+                <h3>📊 สรุปการบอกรัก</h3>
+                <div class="stat">💌 บอกรักไปแล้ว: <strong>${currentMessage} ครั้ง</strong></div>
+                <div class="stat">💯 ระดับความรัก: <strong>${loveLevel}</strong></div>
+                <div class="hearts">💖 รัก${partnerName}ที่สุดในโลกกกกก 💖</div>
+            `;
+            messageBox.appendChild(summaryDiv);
+            messageBox.scrollTop = messageBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
